@@ -53,3 +53,4 @@ Thumbs.db
 .playwright-mcp
 config.bat
 node_modules
+.vscode/
