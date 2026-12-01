@@ -11,20 +11,14 @@ import retrofit2.http.Query
  *
  * Endpoints Oficiales:
  *   1. POST /api/v1/scanner/auth
- *   2. GET  /api/v1/scanner/eventos/{eventoId}/beneficios/activos
- *   3. POST /api/v1/scanner/escaneos
- *   4. POST /api/v1/scanner/sync/upload
- *   5. GET  /api/v1/scanner/sync/download/{eventoId}?since=<epochMs>
+ *   2. POST /api/v1/scanner/escaneos
+ *   3. POST /api/v1/scanner/sync/upload
+ *   4. GET  /api/v1/scanner/sync/download/{eventoId}?since=<epochMs>
  */
 interface ApiService {
 
     @POST("api/v1/scanner/auth")
     suspend fun loginStaff(@Body request: StaffLoginRequest): StaffLoginResponse
-
-    @GET("api/v1/scanner/eventos/{eventoId}/beneficios/activos")
-    suspend fun obtenerBeneficiosActivos(
-        @Path("eventoId") eventoId: String
-    ): List<BeneficioActivoDto>
 
     @POST("api/v1/scanner/escaneos")
     suspend fun registrarEscaneo(
