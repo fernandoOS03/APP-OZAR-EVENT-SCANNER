@@ -7,6 +7,7 @@ import androidx.work.workDataOf
 import com.example.ozareventscanner.data.ParticipanteRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import retrofit2.HttpException
 
 /**
  * Worker de sincronización Room ↔ Backend.
@@ -73,6 +74,11 @@ class SyncWorker(
     }
 
     private fun manejarFallo(excepcion: Throwable?): Result {
+        if (excepcion is HttpException && (excepcion.code() == 401 || excepcion.code() == 403)) {
+            return Result.failure(
+                workDataOf("error" to "Autenticación rechazada (${excepcion.code()})")
+            )
+        }
         return if (runAttemptCount < MAX_RETRY_COUNT) {
             Result.retry()
         } else {

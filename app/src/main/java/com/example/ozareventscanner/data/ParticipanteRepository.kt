@@ -214,6 +214,7 @@ class ParticipanteRepository(
                 )
             }
 
+            sessionManager?.registrarActividad()
             val timestamp = System.currentTimeMillis()
             val sesion = obtenerSesionActual()
             val staffNombre = sesion?.staffNombre ?: "Staff Acreditación"
@@ -235,6 +236,7 @@ class ParticipanteRepository(
                     conflicto = false
                 )
             )
+            sessionManager?.registrarActividad()
 
             programarSyncUnica()
 
@@ -252,16 +254,7 @@ class ParticipanteRepository(
     }
 
     suspend fun obtenerBeneficiosActivos(eventoId: String): List<BeneficioEntity> {
-        val locales = dao.obtenerBeneficiosActivos()
-        if (locales.isNotEmpty()) return locales
-
-        if (!hayConexion()) return emptyList()
-
-        return runCatching {
-            val remotos = apiService.obtenerBeneficiosActivos(eventoId)
-            dao.insertarBeneficios(remotos.map { it.toEntity(eventoId) })
-            dao.obtenerBeneficiosActivos()
-        }.getOrDefault(emptyList())
+        return dao.obtenerBeneficiosActivos()
     }
 
     fun observarBeneficiosActivos(): Flow<List<BeneficioEntity>> = dao.observarBeneficiosActivos()
@@ -678,7 +671,7 @@ class ParticipanteRepository(
         WorkManager.getInstance(ctx)
             .enqueueUniqueWork(
                 SyncWorker.TAG_SYNC_UNICA,
-                ExistingWorkPolicy.APPEND_OR_REPLACE,
+                ExistingWorkPolicy.REPLACE,
                 request
             )
     }

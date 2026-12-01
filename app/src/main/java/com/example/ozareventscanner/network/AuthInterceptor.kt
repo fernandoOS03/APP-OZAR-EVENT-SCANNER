@@ -1,12 +1,15 @@
 package com.example.ozareventscanner.network
 
+import com.example.ozareventscanner.data.SessionEvent
+import com.example.ozareventscanner.data.SessionEventBus
 import com.example.ozareventscanner.data.SessionManager
 import okhttp3.Interceptor
 import okhttp3.Response
 
 /**
  * Interceptor de OkHttp que inyecta automáticamente la cabecera
- * "Authorization: Bearer <token>" en las peticiones que lo requieran.
+ * "Authorization: Bearer <token>" y notifica expiración de sesión (401)
+ * o cierre de evento (403 EVENT_FINISHED).
  */
 class AuthInterceptor(private val sessionManagerProvider: () -> SessionManager?) : Interceptor {
 
@@ -26,6 +29,25 @@ class AuthInterceptor(private val sessionManagerProvider: () -> SessionManager?)
             requestBuilder.header("Authorization", "Bearer $token")
         }
 
-        return chain.proceed(requestBuilder.build())
+        val response = chain.proceed(requestBuilder.build())
+
+        if (response.code == 401) {
+            SessionEventBus.emit(
+                SessionEvent.SessionExpired("Tu sesión ha expirado. Inicia sesión nuevamente para continuar.")
+            )
+        } else if (response.code == 403) {
+            val bodyPreview = try {
+                response.peekBody(1024).string()
+            } catch (_: Exception) {
+                ""
+            }
+            if (bodyPreview.contains("EVENT_FINISHED")) {
+                SessionEventBus.emit(
+                    SessionEvent.EventFinished("El evento ya ha finalizado. Tus credenciales han sido deshabilitadas.")
+                )
+            }
+        }
+
+        return response
     }
 }

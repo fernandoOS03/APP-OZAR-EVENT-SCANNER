@@ -272,8 +272,6 @@ class ScannerLogicQaTest {
         override suspend fun loginStaff(request: StaffLoginRequest): StaffLoginResponse =
             throw UnsupportedOperationException()
 
-        override suspend fun obtenerBeneficiosActivos(eventoId: String): List<BeneficioActivoDto> = emptyList()
-
         override suspend fun registrarEscaneo(request: RegistrarEscaneoRequest): RegistrarEscaneoResponse =
             throw UnsupportedOperationException()
 

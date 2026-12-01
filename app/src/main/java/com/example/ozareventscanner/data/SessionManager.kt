@@ -22,6 +22,8 @@ class SessionManager(context: Context) {
         private const val KEY_TOKEN        = "key_jwt_token"
         private const val KEY_STAFF_DATA   = "key_staff_data"
         private const val KEY_DEVICE_ID    = "key_device_uuid"
+        private const val KEY_LAST_ACTIVE  = "key_last_active_ms"
+        const val INACTIVITY_TIMEOUT_MS    = 15L * 60L * 1000L
 
         @Volatile
         private var INSTANCE: SessionManager? = null
@@ -48,7 +50,23 @@ class SessionManager(context: Context) {
         prefs.edit()
             .putString(KEY_TOKEN, token)
             .putString(KEY_STAFF_DATA, staffJson)
+            .putLong(KEY_LAST_ACTIVE, System.currentTimeMillis())
             .apply()
+    }
+
+    /** Registra actividad del operador para el control de inactividad (15 min). */
+    fun registrarActividad() {
+        if (estaAutenticado()) {
+            prefs.edit().putLong(KEY_LAST_ACTIVE, System.currentTimeMillis()).apply()
+        }
+    }
+
+    /** Retorna true si la sesión lleva más de [timeoutMs] sin actividad. */
+    fun haExpiradoPorInactividad(timeoutMs: Long = INACTIVITY_TIMEOUT_MS): Boolean {
+        if (!estaAutenticado()) return false
+        val ultima = prefs.getLong(KEY_LAST_ACTIVE, 0L)
+        if (ultima <= 0L) return false
+        return (System.currentTimeMillis() - ultima) >= timeoutMs
     }
 
     /** Obtiene el token JWT actual o null si no hay sesión activa. */

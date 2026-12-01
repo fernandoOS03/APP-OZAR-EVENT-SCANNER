@@ -31,7 +31,10 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.ozareventscanner.OzarApplication
+import com.example.ozareventscanner.data.SessionEvent
+import com.example.ozareventscanner.data.SessionEventBus
 import com.example.ozareventscanner.ui.components.ZendovIcons
+import kotlinx.coroutines.delay
 import com.example.ozareventscanner.ui.screens.*
 import com.example.ozareventscanner.ui.theme.*
 import com.example.ozareventscanner.viewmodel.AuthViewModel
@@ -110,6 +113,59 @@ fun AppNavigation() {
 
     LaunchedEffect(staffActual?.evento?.eventoId) {
         staffActual?.evento?.eventoId?.let { eventoViewModel.inicializarEvento(it) }
+    }
+
+    LaunchedEffect(currentRoute) {
+        if (staffActual != null) {
+            authViewModel.registrarActividad()
+        }
+    }
+
+    LaunchedEffect(staffActual) {
+        if (staffActual != null) {
+            while (true) {
+                kotlinx.coroutines.delay(30_000L)
+                if (authViewModel.verificarInactividad()) {
+                    break
+                }
+            }
+        } else if (currentRoute != null &&
+            currentRoute != Destino.Splash.ruta &&
+            currentRoute != Destino.Login.ruta
+        ) {
+            navController.navigate(Destino.Login.ruta) {
+                popUpTo(0) { inclusive = true }
+            }
+        }
+    }
+
+    // Escuchar eventos globales de expiración de sesión (401 / inactividad) o cierre de evento (EVENT_FINISHED)
+    LaunchedEffect(Unit) {
+        SessionEventBus.events.collect { event ->
+            if (authViewModel.staffActual.value != null) {
+                authViewModel.cerrarSesionConMensaje(event.mensaje)
+                navController.navigate(Destino.Login.ruta) {
+                    popUpTo(0) { inclusive = true }
+                }
+            }
+        }
+    }
+
+    // Monitor de inactividad local de 15 minutos mientras exista sesión activa
+    LaunchedEffect(staffActual) {
+        if (staffActual != null) {
+            while (true) {
+                delay(30_000L)
+                if (app.sessionManager.haExpiradoPorInactividad()) {
+                    SessionEventBus.emit(
+                        SessionEvent.SessionExpired(
+                            "Tu sesión se cerró por 15 minutos de inactividad. Inicia sesión nuevamente."
+                        )
+                    )
+                    break
+                }
+            }
+        }
     }
 
     Scaffold(

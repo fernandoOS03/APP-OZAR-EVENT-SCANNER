@@ -59,6 +59,8 @@ fun PantallaLogin(
     LaunchedEffect(loginState) {
         if (loginState is LoginUiState.Autenticado) {
             onLoginExitoso()
+        } else if (loginState is LoginUiState.ErrorCredenciales) {
+            mostrarBottomSheet = true
         }
     }
 
@@ -425,14 +427,15 @@ private fun PantallaFormularioZendov(
             OutlinedTextField(
                 value = pin,
                 onValueChange = {
-                    if (it.length <= 6) {
-                        pin = it.filter { ch -> ch.isDigit() }
+                    val soloDigitos = it.filter { ch -> ch.isDigit() }
+                    if (soloDigitos.length <= 8) {
+                        pin = soloDigitos
                         viewModel.limpiarError()
                     }
                 },
                 placeholder = {
                     Text(
-                        "••••",
+                        "••••••••",
                         color = ColorTextMuted,
                         fontSize = 14.sp
                     )
@@ -516,7 +519,7 @@ private fun PantallaFormularioZendov(
                 containerColor = GreenDark2,
                 contentColor = Color.White
             ),
-            enabled = dni.length >= 6 && pin.length >= 4 && loginState !is LoginUiState.Cargando
+            enabled = dni.length >= 6 && pin.length == 8 && loginState !is LoginUiState.Cargando
         ) {
             if (loginState is LoginUiState.Cargando) {
                 CircularProgressIndicator(
