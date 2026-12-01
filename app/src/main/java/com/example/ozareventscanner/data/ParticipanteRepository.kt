@@ -348,7 +348,14 @@ class ParticipanteRepository(
     // Sincronización separada: Upload (por escaneo) y Full (periódico/manual)
     // ─────────────────────────────────────────────────────────────────────────
 
+    fun esSesionUsuarioModelo(): Boolean =
+        obtenerSesionActual()?.staffId == "staff-modelo-zendov"
+
     suspend fun inicializarEvento(eventoId: String): Result<SyncStats> {
+        if (esSesionUsuarioModelo()) {
+            return Result.success(SyncStats())
+        }
+
         // Limpiar datos ya sincronizados de otros eventos sin tocar pendientes de otros usuarios
         dao.limpiarParticipantesSincronizadosDeOtrosEventos(eventoId)
         dao.limpiarEscaneosSincronizadosDeOtrosEventos(eventoId)

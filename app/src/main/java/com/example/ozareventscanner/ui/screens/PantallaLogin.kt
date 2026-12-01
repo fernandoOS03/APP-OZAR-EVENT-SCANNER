@@ -74,12 +74,12 @@ fun PantallaLogin(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(GrayDark2)
+            .background(ColorBackground)
     ) {
-        // Decoración de fondo Figma: Resplandor radial y órbitas
-        FondoOrbitasFigma()
+        // Trama arquitectónica ultra-sutil de fondo
+        FondoEditorialGrid()
 
-        // Pantalla de Bienvenida siempre como fondo principal
+        // Pantalla de Bienvenida
         PantallaBienvenidaZendov(
             onComenzar = {
                 viewModel.limpiarError()
@@ -87,38 +87,37 @@ fun PantallaLogin(
             }
         )
 
-        // Al pulsar "Comenzar", la tarjeta blanca de login emerge hasta justo debajo del logo zendov (~89% altura)
-        // cubriendo la pantalla completa hacia abajo, 1:1 con Figma Make
+        // Al pulsar "Comenzar", emerge la hoja de inicio de sesión
         AnimatedVisibility(
             visible = mostrarBottomSheet,
             enter = slideInVertically(
                 initialOffsetY = { it },
-                animationSpec = tween(350, easing = FastOutSlowInEasing)
+                animationSpec = tween(320, easing = FastOutSlowInEasing)
             ),
             exit = slideOutVertically(
                 targetOffsetY = { it },
-                animationSpec = tween(250, easing = FastOutSlowInEasing)
+                animationSpec = tween(220, easing = FastOutSlowInEasing)
             ),
             modifier = Modifier.fillMaxSize()
         ) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
+                    .background(Color.Black.copy(alpha = 0.24f))
                     .clickable {
                         viewModel.limpiarError()
                         mostrarBottomSheet = false
                     }
             ) {
-                // Tarjeta Blanca de Formulario: cubre exactamente el ~88% de la pantalla hasta el fondo
                 Surface(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .fillMaxHeight(0.88f)
+                        .fillMaxHeight(0.84f)
                         .align(Alignment.BottomCenter)
-                        .clickable(enabled = false) {}, // Evita dismiss al tocar dentro del formulario
+                        .clickable(enabled = false) {},
                     color = Color.White,
-                    shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp),
-                    shadowElevation = 16.dp
+                    shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, GrayLight2)
                 ) {
                     PantallaFormularioZendov(
                         viewModel = viewModel,
@@ -135,7 +134,7 @@ fun PantallaLogin(
 }
 
 // ═════════════════════════════════════════════════════════════════════════════
-// Pantalla 1: Bienvenida (Figma Make)
+// Pantalla 1: Bienvenida Editorial Minimalista
 // ═════════════════════════════════════════════════════════════════════════════
 
 @Composable
@@ -150,154 +149,180 @@ private fun PantallaBienvenidaZendov(
             .padding(horizontal = 24.dp, vertical = 20.dp),
         verticalArrangement = Arrangement.SpaceBetween
     ) {
-        // Barra Superior: Brand Logo
+        // Barra Superior: Identidad Zendov limpia
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(top = 10.dp),
-            verticalAlignment = Alignment.CenterVertically
+                .padding(top = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            ZendovBrand(mostrarProduct = true)
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                com.example.ozareventscanner.ui.components.ZendovBrandMark(size = 30.dp)
+                Text(
+                    text = "zendov",
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = ColorForeground,
+                    letterSpacing = (-0.04).sp
+                )
+            }
+
+            Surface(
+                shape = RoundedCornerShape(8.dp),
+                color = GreenLight3,
+                border = androidx.compose.foundation.BorderStroke(1.dp, GreenLight2)
+            ) {
+                Text(
+                    text = "SCANNER",
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.Bold,
+                    fontFamily = FontFamily.Monospace,
+                    letterSpacing = 1.4.sp,
+                    color = GreenDark2,
+                    modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp)
+                )
+            }
         }
 
-        // Centro: Headline y Explicación
+        // Centro: Hero Editorial
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = 24.dp)
+                .padding(vertical = 16.dp)
         ) {
-            // Eyebrow con punto verde en vivo
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.padding(bottom = 16.dp)
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(7.dp)
-                        .background(GreenBase, CircleShape)
-                )
-                Text(
-                    text = "GESTIÓN DE EVENTOS EN VIVO",
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = GreenLight1,
-                    fontFamily = FontFamily.Monospace,
-                    letterSpacing = 1.8.sp
-                )
-            }
-
-            // Título principal con estilo editorial Figma
             Text(
                 text = "Todo listo para",
-                fontSize = 42.sp,
+                fontSize = 40.sp,
                 fontWeight = FontWeight.Bold,
-                color = Color.White,
-                lineHeight = 44.sp,
-                letterSpacing = (-0.05).sp
+                color = ColorForeground,
+                lineHeight = 42.sp,
+                letterSpacing = (-0.04).sp
             )
             Text(
                 text = "recibirlos.",
-                fontSize = 44.sp,
+                fontSize = 42.sp,
                 fontWeight = FontWeight.Normal,
                 fontStyle = FontStyle.Italic,
                 fontFamily = FontFamily.Serif,
-                color = GreenLight1,
-                lineHeight = 46.sp,
-                letterSpacing = (-0.04).sp
+                color = GreenDark2,
+                lineHeight = 44.sp,
+                letterSpacing = (-0.03).sp
             )
 
-            Spacer(modifier = Modifier.height(18.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
             Text(
-                text = "Sistema de escaneo para el control de asistencia y entrega de beneficios en eventos.",
+                text = "Control de asistencia y entrega de beneficios en estación, con respaldo local automático.",
                 fontSize = 14.sp,
-                color = GrayBase,
+                color = ColorForegroundMuted,
                 lineHeight = 22.sp
             )
-        }
 
-        // Parte Inferior: Micro-stats, Botón Comenzar y Versión
-        Column(
-            modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(18.dp)
-        ) {
-            // Micro-stats de validación y sincronización
-            Row(
+            Spacer(modifier = Modifier.height(28.dp))
+
+            // Bento compacto de capacidades reales
+            Surface(
                 modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
+                shape = RoundedCornerShape(16.dp),
+                color = Color.White,
+                border = androidx.compose.foundation.BorderStroke(1.dp, GrayLight2)
             ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = "Rápido",
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.White
-                    )
-                    Text(
-                        text = "Validación instantánea",
-                        fontSize = 11.sp,
-                        color = GrayBase
-                    )
-                }
-
-                // Divisor vertical sutil
-                Box(
+                Row(
                     modifier = Modifier
-                        .width(1.dp)
-                        .height(30.dp)
-                        .background(Color.White.copy(alpha = 0.12f))
-                )
+                        .fillMaxWidth()
+                        .height(IntrinsicSize.Min)
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(horizontal = 16.dp, vertical = 14.dp),
+                        verticalArrangement = Arrangement.spacedBy(3.dp)
+                    ) {
+                        Text(
+                            text = "Modo offline",
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = ColorForeground
+                        )
+                        Text(
+                            text = "Escanea sin conexión",
+                            fontSize = 12.sp,
+                            color = ColorForegroundMuted
+                        )
+                    }
 
-                Spacer(modifier = Modifier.width(16.dp))
+                    VerticalDivider(thickness = 1.dp, color = GrayLight2)
 
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = "Seguro",
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.White
-                    )
-                    Text(
-                        text = "Datos sincronizados",
-                        fontSize = 11.sp,
-                        color = GrayBase
-                    )
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(horizontal = 16.dp, vertical = 14.dp),
+                        verticalArrangement = Arrangement.spacedBy(3.dp)
+                    ) {
+                        Text(
+                            text = "Sincronización",
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = ColorForeground
+                        )
+                        Text(
+                            text = "Respaldo por evento",
+                            fontSize = 12.sp,
+                            color = ColorForegroundMuted
+                        )
+                    }
                 }
             }
+        }
 
-            // Botón Comenzar con texto centrado horizontalmente
+        // Parte Inferior: CTA Principal y Versión
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
             Button(
                 onClick = onComenzar,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(56.dp),
-                shape = RoundedCornerShape(16.dp),
+                    .height(54.dp),
+                shape = RoundedCornerShape(14.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = GreenDark1,
+                    containerColor = GreenDark2,
                     contentColor = Color.White
                 ),
-                elevation = ButtonDefaults.buttonElevation(defaultElevation = 2.dp)
+                elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp)
             ) {
-                Text(
-                    text = "Comenzar",
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Bold,
+                Row(
                     modifier = Modifier.fillMaxWidth(),
-                    textAlign = TextAlign.Center
-                )
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "Comenzar",
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
             }
 
-            // Indicador de versión centrado
             Text(
                 text = "Zendov Scanner · v1.0.0",
                 fontSize = 11.sp,
-                color = GrayBase.copy(alpha = 0.6f),
+                color = GrayBase,
                 fontFamily = FontFamily.Monospace,
                 textAlign = TextAlign.Center,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(bottom = 6.dp)
+                    .padding(bottom = 4.dp)
             )
         }
     }
@@ -552,46 +577,34 @@ private fun PantallaFormularioZendov(
 }
 
 // ═════════════════════════════════════════════════════════════════════════════
-// Decoración de Fondo Figma Make (Órbitas y Resplandor Radial)
+// Trama Arquitectónica Sutil de Fondo (Minimalist UI)
 // ═════════════════════════════════════════════════════════════════════════════
 
 @Composable
-private fun FondoOrbitasFigma() {
-    Box(modifier = Modifier.fillMaxSize()) {
-        // Resplandor radial verde esmeralda superior derecho
-        Box(
-            modifier = Modifier
-                .align(Alignment.TopEnd)
-                .offset(x = 100.dp, y = (-40).dp)
-                .size(340.dp)
-                .background(
-                    Brush.radialGradient(
-                        colors = listOf(
-                            ZendovRadialGlow,
-                            Color.Transparent
-                        )
-                    ),
-                    CircleShape
-                )
-        )
-
-        // Órbita 1: Círculo grande con borde translúcido
-        Box(
-            modifier = Modifier
-                .align(Alignment.CenterEnd)
-                .offset(x = 140.dp, y = (-50).dp)
-                .size(380.dp)
-                .border(1.dp, ZendovOrbitBorder, CircleShape)
-        )
-
-        // Órbita 2: Círculo inferior izquierdo
-        Box(
-            modifier = Modifier
-                .align(Alignment.BottomStart)
-                .offset(x = (-60).dp, y = (-120).dp)
-                .size(180.dp)
-                .border(1.dp, ZendovOrbitBorder, CircleShape)
-        )
+private fun FondoEditorialGrid() {
+    androidx.compose.foundation.Canvas(modifier = Modifier.fillMaxSize()) {
+        val paso = 36.dp.toPx()
+        val colorLinea = Color(0xFF003826).copy(alpha = 0.035f)
+        var x = paso
+        while (x < size.width) {
+            drawLine(
+                color = colorLinea,
+                start = androidx.compose.ui.geometry.Offset(x, 0f),
+                end = androidx.compose.ui.geometry.Offset(x, size.height),
+                strokeWidth = 1f
+            )
+            x += paso
+        }
+        var y = paso
+        while (y < size.height) {
+            drawLine(
+                color = colorLinea,
+                start = androidx.compose.ui.geometry.Offset(0f, y),
+                end = androidx.compose.ui.geometry.Offset(size.width, y),
+                strokeWidth = 1f
+            )
+            y += paso
+        }
     }
 }
 

@@ -13,7 +13,7 @@ el usuario staff oficial configurado como único modelo hardcodeado:
   DATOS DE INGRESO DEL OPERADOR (STAFF OFICIAL / MODELO HARDCODEADO):
 --------------------------------------------------------------------
   * Documento de Identidad (DNI) : 12345678
-  * PIN de Seguridad (6 dígitos) : 654321
+  * PIN de Seguridad (8 dígitos) : 87654321
   * Validación Estricta          : Único usuario modelo permitido. Si se
                                   ingresan otras credenciales y el backend
                                   real no responde o está offline, el

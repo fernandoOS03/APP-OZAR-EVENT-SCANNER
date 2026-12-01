@@ -26,4 +26,9 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
+
+    override fun onUserInteraction() {
+        super.onUserInteraction()
+        (application as? OzarApplication)?.sessionManager?.registrarActividad()
+    }
 }

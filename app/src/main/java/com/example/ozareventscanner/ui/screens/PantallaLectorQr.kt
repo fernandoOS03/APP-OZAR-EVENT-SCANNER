@@ -100,63 +100,80 @@ fun PantallaLectorQr(
                 }
             )
 
-            // ── 2. Mascara oscurecedora para enfoque central ──────────────────
-            Column(modifier = Modifier.fillMaxSize()) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1.3f)
-                        .background(Color.Black.copy(alpha = 0.65f))
-                )
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(2.4f)
-                )
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1.8f)
-                        .background(Color.Black.copy(alpha = 0.75f))
+            // ── 2. Viñeta óptica limpia (mantiene el visor central despejado) ─
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(
+                        Brush.verticalGradient(
+                            colors = listOf(
+                                Color(0xFF00141D).copy(alpha = 0.62f),
+                                Color(0xFF00141D).copy(alpha = 0.22f),
+                                Color(0xFF00141D).copy(alpha = 0.22f),
+                                Color(0xFF00141D).copy(alpha = 0.78f)
+                            )
+                        )
+                    )
+            )
+
+            // ── 3. Retícula Óptica Minimalista (sin texto encima del visor) ───
+            var indiceSimulacion by remember { mutableIntStateOf(0) }
+            val esUsuarioModelo = remember { viewModel.esUsuarioModelo() }
+            val uuidsSimulacion = remember {
+                listOf(
+                    "550e8400-e29b-41d4-a716-446655440001",
+                    "550e8400-e29b-41d4-a716-446655440002"
                 )
             }
 
-            // ── 3. Retícula de Escaneo Zendov (Figma focus-zone) ──────────────
             ZendovFocusZone(
                 scanState = scanState,
                 modifier = Modifier
                     .align(Alignment.Center)
-                    .offset(y = (-20).dp)
-                    .size(260.dp)
+                    .offset(y = (-28).dp)
+                    .size(248.dp)
+                    .then(
+                        if (esUsuarioModelo && scanModalData == null) {
+                            Modifier.clickable {
+                                val uuid = uuidsSimulacion[indiceSimulacion % uuidsSimulacion.size]
+                                indiceSimulacion++
+                                viewModel.validarYMarcarParticipante(uuid)
+                            }
+                        } else {
+                            Modifier
+                        }
+                    )
             )
 
-            // ── 4. Indicador central mientras procesa ─────────────────────────
+            // ── 4. Indicador sutil solo mientras procesa una lectura ──────────
             AnimatedVisibility(
                 visible = scanState is ScanUiState.Procesando,
                 enter = fadeIn(),
                 exit = fadeOut(),
                 modifier = Modifier
                     .align(Alignment.Center)
-                    .offset(y = (-20).dp)
+                    .offset(y = (-28).dp)
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(260.dp)
-                        .background(Color.Black.copy(alpha = 0.75f), RoundedCornerShape(20.dp)),
-                    contentAlignment = Alignment.Center
+                Surface(
+                    shape = RoundedCornerShape(16.dp),
+                    color = Color(0xFF00141D).copy(alpha = 0.85f),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.12f))
                 ) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 18.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
                         CircularProgressIndicator(
                             color = GreenBase,
-                            strokeWidth = 3.dp,
-                            modifier = Modifier.size(44.dp)
+                            strokeWidth = 2.dp,
+                            modifier = Modifier.size(18.dp)
                         )
-                        Spacer(modifier = Modifier.height(14.dp))
                         Text(
-                            text = "Validando acreditación...",
+                            text = "Validando...",
                             color = Color.White,
                             fontSize = 13.sp,
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.Medium
                         )
                     }
                 }
@@ -205,80 +222,62 @@ fun PantallaLectorQr(
             }
         }
 
-        // ── 5. Barra Superior Figma (1:1 Figma Make) ─────────────────────────
-        Row(
+        // ── 5. Barra Superior Minimalista (solo ícono de volver) ──────────────
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .statusBarsPadding()
-                .padding(horizontal = 20.dp, vertical = 16.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+                .padding(horizontal = 20.dp, vertical = 14.dp)
         ) {
-            // Botón Volver Ghost
-            Row(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(8.dp))
-                    .clickable { onVolver() }
-                    .padding(vertical = 6.dp, horizontal = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            Surface(
+                onClick = onVolver,
+                shape = RoundedCornerShape(12.dp),
+                color = Color(0xFF00141D).copy(alpha = 0.68f),
+                border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.14f)),
+                modifier = Modifier.size(42.dp)
             ) {
-                Icon(
-                    imageVector = ZendovIcons.ArrowLeft,
-                    contentDescription = "Volver",
-                    tint = Color.White,
-                    modifier = Modifier.size(16.dp)
-                )
-                Text(
-                    text = "Volver",
-                    color = Color.White,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.SemiBold
-                )
-            }
-
-            // Indicador LIVE Figma (.camera-live)
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                modifier = Modifier
-                    .clip(RoundedCornerShape(999.dp))
-                    .background(Color.Black.copy(alpha = 0.35f))
-                    .padding(horizontal = 10.dp, vertical = 5.dp)
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(6.dp)
-                        .background(GreenBase, CircleShape)
-                )
-                Text(
-                    text = "LIVE",
-                    fontSize = 9.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = GreenLight1,
-                    fontFamily = FontFamily.Monospace,
-                    letterSpacing = 1.sp
-                )
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        imageVector = ZendovIcons.ArrowLeft,
+                        contentDescription = "Volver",
+                        tint = Color.White,
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
             }
         }
 
-        // ── 6. Scanner Hint al pie de pantalla (1:1 Figma Make) ───────────────
-        if (tienePermiso && scanState is ScanUiState.Idle && scanModalData == null) {
-            Column(
+        // ── 6. Dock Inferior Minimalista (solo beneficio + indicación) ────────
+        if (tienePermiso && scanModalData == null) {
+            Surface(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
                     .navigationBarsPadding()
-                    .padding(bottom = 44.dp, start = 24.dp, end = 24.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                    .padding(horizontal = 20.dp, vertical = 22.dp),
+                shape = RoundedCornerShape(16.dp),
+                color = Color(0xFF00141D).copy(alpha = 0.86f),
+                border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.10f))
             ) {
-                Text(
-                    text = beneficioSeleccionado?.let { "Escaneando: ${it.nombre}" }
-                        ?: "Selecciona un beneficio para escanear",
-                    color = Color.White.copy(alpha = 0.85f),
-                    fontSize = 13.sp,
-                    textAlign = TextAlign.Center
-                )
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 18.dp, vertical = 15.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Text(
+                        text = beneficioSeleccionado?.nombre ?: "Escáner QR",
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = Color.White,
+                        maxLines = 1
+                    )
+                    Text(
+                        text = "Encuadra el código QR del participante",
+                        color = Color.White.copy(alpha = 0.70f),
+                        fontSize = 12.sp
+                    )
+                }
             }
         }
 
@@ -300,20 +299,12 @@ fun PantallaLectorQr(
 private data class SparkPoint(val xRatio: Float, val yRatio: Float, val delayFraction: Float)
 
 private val sparksList = listOf(
-    SparkPoint(0.15f, 0.25f, 0.0f),
-    SparkPoint(0.28f, 0.14f, 0.13f),
-    SparkPoint(0.81f, 0.21f, 0.46f),
-    SparkPoint(0.91f, 0.46f, 0.0f),
-    SparkPoint(0.76f, 0.82f, 0.26f),
-    SparkPoint(0.35f, 0.90f, 0.0f),
-    SparkPoint(0.08f, 0.69f, 0.60f),
-    SparkPoint(0.44f, 0.27f, 0.20f),
-    SparkPoint(0.60f, 0.78f, 0.0f),
-    SparkPoint(0.69f, 0.09f, 0.66f),
-    SparkPoint(0.21f, 0.55f, 0.0f),
-    SparkPoint(0.92f, 0.91f, 0.33f),
-    SparkPoint(0.05f, 0.08f, 0.0f),
-    SparkPoint(0.96f, 0.29f, 0.46f)
+    SparkPoint(0.10f, 0.14f, 0.0f),
+    SparkPoint(0.88f, 0.16f, 0.35f),
+    SparkPoint(0.92f, 0.72f, 0.15f),
+    SparkPoint(0.14f, 0.84f, 0.55f),
+    SparkPoint(0.74f, 0.90f, 0.75f),
+    SparkPoint(0.24f, 0.08f, 0.25f)
 )
 
 @Composable
@@ -327,16 +318,15 @@ private fun ZendovFocusZone(
         is ScanUiState.FormatoInvalido -> StatusWarning
         is ScanUiState.NoEncontrado,
         is ScanUiState.ErrorScan -> StatusDanger
-        else -> GreenLight1
+        else -> GreenBase
     }
 
-    // Animación de centelleo solo para los puntitos atmosféricos (sin barra láser)
     val infiniteTransition = rememberInfiniteTransition(label = "sparks_transition")
     val twinkleProgressState = infiniteTransition.animateFloat(
         initialValue = 0f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(
-            animation = tween(1800, easing = LinearEasing),
+            animation = tween(2400, easing = LinearEasing),
             repeatMode = RepeatMode.Restart
         ),
         label = "twinkle_progress"
@@ -344,14 +334,21 @@ private fun ZendovFocusZone(
 
     Box(
         modifier = modifier.drawBehind {
-            val cornerLen = 42.dp.toPx()
-            val radius = 15.dp.toPx()
-            val strokeWidth = 2.dp.toPx()
+            val cornerLen = 36.dp.toPx()
+            val radius = 14.dp.toPx()
+            val strokeWidth = 2.2.dp.toPx()
             val w = size.width
             val h = size.height
             val twinkleProgress = twinkleProgressState.value
 
-            // 4 Esquinas con curvatura suave
+            // Marco fino exterior ultra-sutil para definir la ventana óptica
+            drawRoundRect(
+                color = Color.White.copy(alpha = 0.12f),
+                cornerRadius = androidx.compose.ui.geometry.CornerRadius(radius, radius),
+                style = Stroke(width = 1.dp.toPx())
+            )
+
+            // 4 Esquinas de precisión
             val pathTL = Path().apply {
                 moveTo(0f, cornerLen)
                 lineTo(0f, radius)
@@ -384,53 +381,38 @@ private fun ZendovFocusZone(
             }
             drawPath(pathBR, color = colorAcento, style = Stroke(width = strokeWidth))
 
-            // 14 puntitos luminosos flotantes (lectura diferida en fase de dibujo)
+            // Retícula óptica central ultra-sutil (mira de precisión sin texto)
+            val cx = w / 2f
+            val cy = h / 2f
+            val crossHalf = 7.dp.toPx()
+            val crossStroke = 1.dp.toPx()
+            drawLine(
+                color = Color.White.copy(alpha = 0.35f),
+                start = Offset(cx - crossHalf, cy),
+                end = Offset(cx + crossHalf, cy),
+                strokeWidth = crossStroke
+            )
+            drawLine(
+                color = Color.White.copy(alpha = 0.35f),
+                start = Offset(cx, cy - crossHalf),
+                end = Offset(cx, cy + crossHalf),
+                strokeWidth = crossStroke
+            )
+
+            // 6 destellos perimetrales discretos
             sparksList.forEach { spark ->
                 val sparkPhase = (twinkleProgress + spark.delayFraction) % 1f
-                val alpha = (0.25f + 0.75f * kotlin.math.sin(sparkPhase * Math.PI.toFloat())).coerceIn(0.15f, 1f)
-                val cx = w * spark.xRatio
-                val cy = h * spark.yRatio
-                drawCircle(
-                    color = GreenBase.copy(alpha = alpha * 0.4f),
-                    radius = 4.5.dp.toPx(),
-                    center = Offset(cx, cy)
-                )
+                val alpha = (0.15f + 0.55f * kotlin.math.sin(sparkPhase * Math.PI.toFloat())).coerceIn(0.10f, 0.70f)
+                val sx = w * spark.xRatio
+                val sy = h * spark.yRatio
                 drawCircle(
                     color = GreenLight1.copy(alpha = alpha),
-                    radius = 1.8.dp.toPx(),
-                    center = Offset(cx, cy)
+                    radius = 1.6.dp.toPx(),
+                    center = Offset(sx, sy)
                 )
             }
-        },
-        contentAlignment = Alignment.Center
-    ) {
-        // Copy central de estado
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.padding(16.dp)
-        ) {
-            Icon(
-                imageVector = ZendovIcons.Scan,
-                contentDescription = null,
-                tint = GreenLight1,
-                modifier = Modifier.size(28.dp)
-            )
-            Spacer(modifier = Modifier.height(10.dp))
-            Text(
-                text = "Buscando código",
-                color = Color.White,
-                fontSize = 15.sp,
-                fontWeight = FontWeight.Bold,
-                letterSpacing = (-0.02).sp
-            )
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                text = "Mantén el dispositivo estable",
-                color = Color.White.copy(alpha = 0.7f),
-                fontSize = 11.sp
-            )
         }
-    }
+    )
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

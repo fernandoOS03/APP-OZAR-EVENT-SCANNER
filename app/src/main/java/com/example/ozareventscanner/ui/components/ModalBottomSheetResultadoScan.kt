@@ -42,8 +42,8 @@ fun ModalBottomSheetResultadoScan(
         is ScanUiState.Valido -> ConfigModal(
             icono = Icons.Default.Check,
             colorIcono = GreenDark2,
-            colorFondoIcono = GreenLight3,
-            overline = "ESCANEO EXITOSO",
+            colorFondoIcono = GreenLight2,
+            colorOverline = GreenDark1,
             titulo = "Beneficio entregado",
             detalleError = null
         )
@@ -51,7 +51,7 @@ fun ModalBottomSheetResultadoScan(
             icono = Icons.Default.PriorityHigh,
             colorIcono = StatusWarningText,
             colorFondoIcono = StatusWarningSoft,
-            overline = "YA ENTREGADO",
+            colorOverline = StatusWarningText,
             titulo = "Beneficio ya reclamado",
             detalleError = null
         )
@@ -59,7 +59,7 @@ fun ModalBottomSheetResultadoScan(
             icono = Icons.Default.Close,
             colorIcono = StatusDangerText,
             colorFondoIcono = StatusDangerSoft,
-            overline = "CÓDIGO INVÁLIDO",
+            colorOverline = StatusDangerText,
             titulo = "QR no reconocido",
             detalleError = "El formato escaneado no corresponde a un código de participante válido."
         )
@@ -67,7 +67,7 @@ fun ModalBottomSheetResultadoScan(
             icono = Icons.Default.Close,
             colorIcono = StatusDangerText,
             colorFondoIcono = StatusDangerSoft,
-            overline = "NO REGISTRADO",
+            colorOverline = StatusDangerText,
             titulo = "Asistente no encontrado",
             detalleError = "El código escaneado no coincide con ningún participante autorizado de este evento."
         )
@@ -75,15 +75,15 @@ fun ModalBottomSheetResultadoScan(
             icono = Icons.Default.Close,
             colorIcono = StatusDangerText,
             colorFondoIcono = StatusDangerSoft,
-            overline = "ERROR DE VALIDACIÓN",
+            colorOverline = StatusDangerText,
             titulo = "No se pudo validar",
             detalleError = data.estado.mensaje
         )
         else -> ConfigModal(
             icono = Icons.Default.Info,
             colorIcono = GreenDark2,
-            colorFondoIcono = GreenLight3,
-            overline = "ESCANEO",
+            colorFondoIcono = GreenLight2,
+            colorOverline = GreenDark1,
             titulo = "Procesando...",
             detalleError = null
         )
@@ -153,41 +153,47 @@ fun ModalBottomSheetResultadoScan(
                 Spacer(modifier = Modifier.width(14.dp))
 
                 Column(modifier = Modifier.weight(1f)) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Text(
-                            text = config.overline,
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = ColorForegroundMuted,
-                            fontFamily = FontFamily.Monospace,
-                            letterSpacing = 0.8.sp
-                        )
-
-                        if (data.estado is ScanUiState.Valido && data.pendienteSync) {
-                            Surface(
-                                shape = RoundedCornerShape(999.dp),
-                                color = StatusWarningSoft
-                            ) {
+                    val mostrarFilaSuperior = config.overline.isNotBlank() ||
+                        (data.estado is ScanUiState.Valido && data.pendienteSync)
+                    if (mostrarFilaSuperior) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            if (config.overline.isNotBlank()) {
                                 Text(
-                                    text = "Guardado local",
+                                    text = config.overline,
                                     fontSize = 10.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = StatusWarningText,
-                                    modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
+                                    fontWeight = FontWeight.Bold,
+                                    color = config.colorOverline,
+                                    fontFamily = FontFamily.Monospace,
+                                    letterSpacing = 1.sp
                                 )
                             }
-                        }
-                    }
 
-                    Spacer(modifier = Modifier.height(2.dp))
+                            if (data.estado is ScanUiState.Valido && data.pendienteSync) {
+                                Surface(
+                                    shape = RoundedCornerShape(999.dp),
+                                    color = StatusWarningSoft
+                                ) {
+                                    Text(
+                                        text = "Guardado local",
+                                        fontSize = 10.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = StatusWarningText,
+                                        modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
+                                    )
+                                }
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(3.dp))
+                    }
 
                     Text(
                         text = config.titulo,
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.Bold,
+                        fontSize = 22.sp,
+                        fontWeight = FontWeight.Medium,
                         color = ColorForeground,
                         letterSpacing = (-0.03).sp
                     )
@@ -337,7 +343,8 @@ private data class ConfigModal(
     val icono: ImageVector,
     val colorIcono: Color,
     val colorFondoIcono: Color,
-    val overline: String,
+    val colorOverline: Color,
+    val overline: String = "",
     val titulo: String,
     val detalleError: String?
 )

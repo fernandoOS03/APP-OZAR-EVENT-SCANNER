@@ -136,6 +136,8 @@ class EventoViewModel(private val repository: ParticipanteRepository) : ViewMode
     private val _conflictosLista = MutableStateFlow<List<EscaneoEntity>>(emptyList())
     val conflictosLista: StateFlow<List<EscaneoEntity>> = _conflictosLista
 
+    fun esUsuarioModelo(): Boolean = repository.esSesionUsuarioModelo()
+
     fun cargarConflictos() {
         val eventoId = repository.obtenerEventoIdActual() ?: return
         viewModelScope.launch {
